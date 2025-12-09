@@ -1,4 +1,4 @@
-# Rujhaan (Google Trends Fetcher)
+#  gt-scraper (Google Trends Fetcher)
 This project fetches all trending terms from Google Trends (India) using Playwright.
 
 ## Prerequisites
