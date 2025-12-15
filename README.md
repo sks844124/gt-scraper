@@ -66,3 +66,135 @@ This script is MVP (Minimum Viable Product) ready but requires additional work f
 - **RAM**: Playwright launches a full Chromium browser instance. Expect 500MB - 1GB of RAM per concurrent session.
 - **CPU**: Browser automation is CPU-intensive during page loads and rendering.
 - **Storage**: Minimal storage is needed for the script and JSON output.
+
+┌──────────────────────────────────────────┐
+│              START PROGRAM               │
+└──────────────────────────────────────────┘
+                    │
+                    ▼
+        ┌────────────────────────┐
+        │ Parse CLI Arguments     │
+        │ --geo, --news           │
+        └────────────────────────┘
+                    │
+                    ▼
+     ┌──────────────────────────────┐
+     │ Launch Playwright Chromium   │
+     │ headless=True                │
+     └──────────────────────────────┘
+                    │
+                    ▼
+     ┌─────────────────────────────────────────┐
+     │ Open URL:                                │
+     │ https://trends.google.com/trending?geo=… │
+     └──────────────────────────────────────────┘
+                    │
+                    ▼
+       ┌───────────────────────────────┐
+       │ Try to click "Accept all"     │
+       │ cookies if visible            │
+       └───────────────────────────────┘
+                    │
+                    ▼
+      ┌────────────────────────────────┐
+      │ Wait for trend table rows      │
+      │ CSS selector: tr.enOdEe...     │
+      └────────────────────────────────┘
+                    │
+                    ▼
+      ┌──────────────────────────────┐
+      │ Initialize data containers   │
+      │ all_trends = []              │
+      │ seen_terms = set()           │
+      │ page_num = 1                 │
+      └──────────────────────────────┘
+                    │
+                    ▼
+      ┌────────────────────────────────────────┐
+      │        LOOP: For each page             │
+      └────────────────────────────────────────┘
+                    │
+                    ▼
+      ┌──────────────────────────────────────┐
+      │ Fetch all rows in the current page   │
+      └──────────────────────────────────────┘
+                    │
+                    ▼
+      ┌──────────────────────────────────────┐
+      │ LOOP: For each row (trend entry)     │
+      └──────────────────────────────────────┘
+                    │
+                    ▼
+     ┌───────────────────────────────────────┐
+     │ Extract:                               │
+     │  • term (trend query)                  │
+     │  • search_volume (cleaned)             │
+     │  • started_at                          │
+     │  • related queries (list)              │
+     └───────────────────────────────────────┘
+                    │
+            ┌───────┴────────┐
+            │ fetch_news=True?│
+            └───────┬────────┘
+                    │YES
+                    ▼
+     ┌────────────────────────────────────────┐
+     │ Open side panel:                       │
+     │ 1. Click row                           │
+     │ 2. Wait for news items                 │
+     │ 3. Extract:                            │
+     │     • title                             │
+     │     • URL                               │
+     │     • source/time                       │
+     │ 4. Close panel (ESC)                   │
+     └────────────────────────────────────────┘
+                    │
+                    ▼
+   ┌────────────────────────────────────────────┐
+   │ Build trend_data object                    │
+   │ Add to list ONLY IF not duplicate          │
+   └────────────────────────────────────────────┘
+                    │
+                    ▼
+         ┌──────────────────────────────┐
+         │ End row loop — One page done │
+         └──────────────────────────────┘
+                    │
+                    ▼
+       ┌────────────────────────────────┐
+       │ Find "Next page" button        │
+       │ aria-label='Go to next page'   │
+       └────────────────────────────────┘
+                    │
+         ┌──────────┴──────────────┐
+         │ Next page available?     │
+         └──────────┬──────────────┘
+                    │ YES
+                    ▼
+      ┌──────────────────────────────────────────┐
+      │ Click next page                          │
+      │ Wait for table to update (first row text │
+      │ changes)                                 │
+      │ page_num += 1                            │
+      └──────────────────────────────────────────┘
+                    │
+                    │ NO
+                    ▼
+   ┌──────────────────────────────────────────┐
+   │ No more pages → Exit loop                │
+   └──────────────────────────────────────────┘
+                    │
+                    ▼
+   ┌──────────────────────────────────────────┐
+   │ Save all_trends → trending_terms_<geo>.json │
+   └──────────────────────────────────────────┘
+                    │
+                    ▼
+     ┌────────────────────────────────────────┐
+     │ Close browser                          │
+     └────────────────────────────────────────┘
+                    │
+                    ▼
+         ┌────────────────────────────┐
+         │         END PROGRAM        │
+         └────────────────────────────┘
